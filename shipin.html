@@ -7,19 +7,22 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #0b1220;
-    color: #e6edf7;
+    background: linear-gradient(135deg, #dbeafe 0%, #e0e7ff 28%, #fce7f3 55%, #fef3c7 78%, #d1fae5 100%);
+    background-attachment: fixed;
+    color: #1d1d1f;
     font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     padding: 24px 16px 48px;
   }
   .card {
     max-width: 640px;
     margin: 0 auto;
-    background: #101c33;
-    border: 1px solid #1e2f4d;
-    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.55);
+    -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    backdrop-filter: blur(24px) saturate(1.8);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 28px;
     padding: 32px 24px;
-    box-shadow: 0 12px 40px rgba(0,0,0,.45);
+    box-shadow: 0 8px 32px rgba(31, 38, 135, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.75);
   }
   .avatar {
     width: 120px; height: 120px;
@@ -27,68 +30,83 @@
     object-fit: cover;
     display: block;
     margin: 0 auto 16px;
-    border: 3px solid #22c55e;
+    border: 3px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.18);
   }
-  h1 { text-align: center; font-size: 28px; letter-spacing: 2px; }
+  h1 { text-align: center; font-size: 28px; letter-spacing: 2px; color: #1d1d1f; }
   .subtitle {
-    text-align: center; color: #9fb0c8;
+    text-align: center; color: #6e6e73;
     font-size: 14px; margin-top: 8px;
   }
   .subtitle .dot {
     display: inline-block; width: 8px; height: 8px;
-    background: #22c55e; border-radius: 50%; margin-right: 6px;
+    background: #0071e3; border-radius: 50%; margin-right: 6px;
   }
   .intro {
-    text-align: center; color: #c4d2e6;
+    text-align: center; color: #3a3a3c;
     font-size: 15px; line-height: 1.8; margin: 16px 0 20px;
   }
   .tags { text-align: center; margin-bottom: 24px; }
   .tag {
     display: inline-block;
-    background: #16263f; border: 1px solid #27405f;
-    color: #bcd0e8; font-size: 13px;
+    background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.65);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    color: #1d1d1f; font-size: 13px;
     padding: 5px 12px; border-radius: 999px; margin: 3px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
   .wechat { text-align: center; margin-bottom: 24px; }
   .wechat-btn {
     display: inline-block;
-    background: #22c55e; color: #fff;
+    background: rgba(7, 193, 96, 0.14); color: #07a34a;
+    border: 1px solid rgba(7, 193, 96, 0.35);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
     font-size: 16px; font-weight: bold;
-    padding: 12px 28px; border-radius: 12px;
+    padding: 12px 28px; border-radius: 999px;
     text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
-  .wechat-id { margin-top: 10px; font-size: 14px; color: #9fb0c8; }
+  .wechat-id { margin-top: 10px; font-size: 14px; color: #6e6e73; }
   .wechat-id button {
     margin-left: 8px; font-size: 13px;
-    background: #16263f; color: #bcd0e8;
-    border: 1px solid #27405f; border-radius: 8px;
+    background: rgba(255, 255, 255, 0.55); color: #1d1d1f;
+    border: 1px solid rgba(255, 255, 255, 0.65); border-radius: 999px;
     padding: 3px 10px; cursor: pointer;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
   table.info {
     width: 100%; border-collapse: collapse;
-    margin-bottom: 28px; font-size: 15px;
+    margin-bottom: 28px; font-size: 15px; color: #1d1d1f;
   }
   table.info td {
     padding: 10px 8px;
-    border-bottom: 1px solid #1e2f4d;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
   }
-  table.info td:first-child { color: #8fa5c0; width: 76px; }
+  table.info td:first-child { color: #6e6e73; width: 76px; }
   h2 {
-    font-size: 19px; margin: 28px 0 12px;
-    padding-left: 10px; border-left: 4px solid #22c55e;
+    font-size: 19px; margin: 28px 0 12px; color: #1d1d1f;
+    padding-left: 10px; border-left: 4px solid #0071e3;
   }
   .catnav { margin-bottom: 16px; }
   .catnav a {
     display: inline-block; margin: 3px;
-    background: #16263f; border: 1px solid #27405f;
-    color: #bcd0e8; font-size: 13px; text-decoration: none;
+    background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.65);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    color: #1d1d1f; font-size: 13px; text-decoration: none;
     padding: 5px 12px; border-radius: 999px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
   }
   .work { margin-bottom: 22px; }
-  .work h3 { font-size: 16px; margin-bottom: 6px; }
-  .work .cat { font-size: 13px; color: #8fa5c0; margin-bottom: 8px; }
+  .work h3 { font-size: 16px; margin-bottom: 6px; color: #1d1d1f; }
+  .work .cat { font-size: 13px; color: #6e6e73; margin-bottom: 8px; }
   .work img, .work video {
-    width: 100%; border-radius: 12px; display: block;
+    width: 100%; border-radius: 16px; display: block;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.12);
   }
   .gallery {
     display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
@@ -97,28 +115,41 @@
   .coffee { text-align: center; }
   .coffee img {
     width: 240px; max-width: 80%;
-    border-radius: 12px; margin-top: 10px;
+    border-radius: 16px; margin-top: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.12);
   }
   .foot {
-    text-align: center; color: #6b7f99;
+    text-align: center; color: #8e8e93;
     font-size: 12px; margin-top: 32px;
   }
 
   .nav { text-align: center; margin-bottom: 20px; }
   .nav a { display: inline-block; margin: 3px; padding: 7px 16px; border-radius: 999px;
-    background: #16263f; border: 1px solid #27405f; color: #bcd0e8;
-    font-size: 14px; text-decoration: none; }
-  .nav a.on { background: #22c55e; border-color: #22c55e; color: #fff; font-weight: bold; }
-  .linkcard { display: block; background: #16263f; border: 1px solid #27405f;
-    border-radius: 12px; padding: 16px; margin-bottom: 12px;
-    color: #e6edf7; text-decoration: none; }
-  .linkcard b { font-size: 16px; }
-  .linkcard span { display: block; color: #8fa5c0; font-size: 13px; margin-top: 4px; }
+    background: rgba(255, 255, 255, 0.5); border: 1px solid rgba(255, 255, 255, 0.65);
+    -webkit-backdrop-filter: blur(12px) saturate(1.6);
+    backdrop-filter: blur(12px) saturate(1.6);
+    color: #1d1d1f;
+    font-size: 14px; text-decoration: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+  .nav a.on { background: #0071e3; border-color: #0071e3; color: #fff; font-weight: bold;
+    box-shadow: 0 4px 14px rgba(0, 113, 227, 0.35); }
+  .linkcard { display: block; background: rgba(255, 255, 255, 0.5);
+    -webkit-backdrop-filter: blur(16px) saturate(1.7);
+    backdrop-filter: blur(16px) saturate(1.7);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    border-radius: 20px; padding: 16px; margin-bottom: 12px;
+    color: #1d1d1f; text-decoration: none;
+    box-shadow: 0 4px 16px rgba(31, 38, 135, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    transition: transform 0.15s ease, box-shadow 0.15s ease; }
+  .linkcard:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(31, 38, 135, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.75); }
+  .linkcard b { font-size: 16px; color: #1d1d1f; }
+  .linkcard span { display: block; color: #6e6e73; font-size: 13px; margin-top: 4px; }
 </style>
 </head>
 <body>
 <div class="card">
-<div class="nav"><a href="index.html" class="">首页</a><a href="shipin.html" class="on">视频作品</a><a href="huihua.html" class="">绘画作品</a><a href="xiaoge.html" class="">校歌</a></div>
+<div class="nav"><a href="index.html" class="">首页</a><a href="shipin.html" class="on">视频作品</a><a href="huihua.html" class="">绘画作品</a><a href="xiaoge.html" class="">校歌</a><a href="xiaoyuan-3d.html" class="">校园3D</a></div>
 
   <h2>视频作品 · 4 件</h2>
   <div class="work">
