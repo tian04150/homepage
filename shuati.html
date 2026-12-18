@@ -221,6 +221,7 @@ function render(){
   else if(view.name==='quiz') app.innerHTML = htmlQuiz();
   else if(view.name==='result') app.innerHTML = htmlResult();
   else if(view.name==='settings') app.innerHTML = htmlSettings();
+  else if(view.name==='wrongreview') app.innerHTML = htmlWrongReview();
   else app.innerHTML = '<div class="card">?</div>';
   bindCommon();
 }
@@ -256,6 +257,7 @@ function htmlHome(){
     <button class="mode" onclick="startQuiz('judge')"><strong>判断题专项</strong><span>${QS.filter(q=>q.type==='judge').length} 题</span></button>
     <button class="mode" onclick="startQuiz('blank')"><strong>填空题专项</strong><span>${QS.filter(q=>q.type==='blank').length} 题</span></button>
     <button class="mode" onclick="startQuiz('wrong')"><strong>错题本</strong><span>${wl?wl+' 道待巩固':'暂无错题'}</span></button>
+    <button class="mode" onclick="go({name:'wrongreview'})"><strong>错题回顾</strong><span>${wl?'直接看 '+wl+' 道错题答案':'暂无错题'}</span></button>
     <button class="mode" onclick="startQuiz('fav')"><strong>收藏夹</strong><span>${state.fav.length?state.fav.length+' 道已收藏':'点 ⭐ 收藏题目'}</span></button>
     <button class="mode" onclick="startQuiz('exam')"><strong>模拟考试</strong><span>随机 ${Math.min(30,total)} 题 · 交卷计分</span></button>
   </div>
@@ -460,6 +462,23 @@ function toggleFav(){
   if(i>=0){ state.fav.splice(i,1); toast('已取消收藏'); }
   else { state.fav.push(q.id); toast('已收藏 ⭐'); }
   saveState(); render();
+}
+
+/* ---------------- 错题回顾：直接看答案 ---------------- */
+function htmlWrongReview(){
+  const ids = wrongIds();
+  const cards = ids.length ? ids.map(id=>{
+    const q=QMAP[id], r=rec(id);
+    const mine = Array.isArray(r.u)? r.u.join('、') : (r.u==='true'?'正确':r.u==='false'?'错误':r.u);
+    return `<div class="card" style="margin-bottom:12px">
+      <div class="qhead"><span class="qtype">第 ${q.no} 题 · ${esc(q.typeText||'')}</span></div>
+      <div class="stem">${esc(q.stem)}</div>
+      <div class="fedbox bad"><div>❌ 你答的：${esc(mine||'（空）')}</div>
+      <div class="ans">✅ 正确答案：${esc(answerText(q))}</div>
+      ${q.note?`<div class="exp">⚠ ${esc(q.note)}</div>`:''}</div>
+    </div>`;
+  }).join('') : '<div class="card">暂无错题，刷错的题会自动收进来。</div>';
+  return `<div class="topbar"><button class="back" onclick="go({name:'home'})">←</button><div class="title">错题回顾 <span class="muted">共 ${ids.length} 题</span></div></div>${cards}`;
 }
 
 /* ---------------- 答题卡 ---------------- */
