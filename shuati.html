@@ -315,14 +315,24 @@ function htmlQuiz(){
       else if(revealed){ if(o.key===q.answer) cls+=' ok'; else cls+=' dim'; }
       else if(chosen) cls+=' sel';
       return `<button class="${cls}" onclick="chooseOption('${o.key}')"><span class="key">${esc(q.type==='judge'?(o.key==='true'?'✓':'✗'):o.key)}</span><span class="txt">${esc(o.text)}</span></button>`;
-    }).join('')}</div>`;
+    }).join('')}</div>` + ((q.type==='multi'&&!sub&&!revealed)?`<div class="actions"><button class="btn pri" onclick="checkAnswer()">提交答案</button></div>`:'');
   } else if(q.type==='blank'){
     const n = q.blanks||1;
     const arr = Array.isArray(a)?a:[];
-    body = `<div class="blanks">${Array.from({length:n},(_,k)=>`
+    const ansArr = Array.isArray(q.answer)?q.answer:[q.answer];
+    body = `<div class="blanks">${Array.from({length:n},(_,k)=>{
+      let cls='', mark='';
+      if(sub && sub!=='na'){
+        const alts = String(ansArr[k]||'').split('|').map(x=>x.trim()).filter(Boolean);
+        const okk = alts.some(alt=>normBlank(alt)===normBlank(arr[k]||''));
+        cls = okk?'ok':'bad';
+        mark = okk?'<span style="color:var(--ok);font-weight:700">✓</span>':`<span style="color:var(--bad);font-weight:700">✗ 应填：${esc(alts[0]||'')}</span>`;
+      }
+      return `
       <div class="blankrow"><label>第 ${k+1} 空</label>
-      <input id="bk${k}" value="${esc(arr[k]||'')}" ${(sub||revealed)?'disabled':''} placeholder="${revealed?'（已显示答案）':'输入答案'}" onkeydown="if(event.key==='Enter')submitBlank()" />
-      </div>`).join('')}</div>
+      <input class="${cls}" id="bk${k}" value="${esc(arr[k]||'')}" ${(sub||revealed)?'disabled':''} placeholder="${revealed?'（已显示答案）':'输入答案'}" onkeydown="if(event.key==='Enter')submitBlank()" />
+      </div>${mark?`<div style="margin:-4px 0 2px 62px;font-size:14px">${mark}</div>`:''}`;
+    }).join('')}</div>
       ${(!sub&&!revealed)?`<div class="actions"><button class="btn pri" onclick="submitBlank()">提交答案</button></div>`:''}`;
   }
   let fed='';
@@ -403,8 +413,11 @@ function checkAnswer(){
     state.records[q.id]={u:quiz.answers[q.id], c:res, t:Date.now(), tries:(prev.tries||0)+1};
     if(res===true){ const at=state.fav.indexOf(q.id); /* 保留收藏 */ void at; }
     saveState();
+    toast(res===true?'✅ 回答正确':'❌ 回答错误，看下面核对');
   }
   render();
+  const fb=document.querySelector('.fedbox');
+  if(fb) fb.scrollIntoView({behavior:'smooth',block:'center'});
 }
 
 /* ---------------- 学习模式：显示答案 ---------------- */
