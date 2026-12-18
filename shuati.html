@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6fed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="军事理论刷题">
+<link rel="manifest" href="manifest.webmanifest">
+<title>军事理论刷题</title>
+<style>
+:root{
+  --bg:#f4f6f9; --card:#ffffff; --pri:#2f6fed; --pri-soft:#e8efff;
+  --ok:#12a15b; --ok-soft:#e6f7ee; --bad:#e0453f; --bad-soft:#fdecea;
+  --txt:#1e2430; --sub:#6b7585; --line:#e3e7ee; --radius:14px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:16px;line-height:1.65;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+button{font-family:inherit;cursor:pointer}
+#app{max-width:760px;margin:0 auto;padding:14px 14px 96px}
+.topbar{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.topbar .back{border:none;background:transparent;font-size:22px;line-height:1;padding:4px 8px;color:var(--txt)}
+.topbar .title{font-weight:700;font-size:16px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:12px;color:var(--sub);background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:0 1px 3px rgba(16,24,40,.06),0 6px 20px rgba(16,24,40,.04);padding:18px;margin-bottom:14px}
+h1{font-size:21px;margin:0 0 6px}
+.sub{color:var(--sub);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}
+.stats .num{font-size:24px;font-weight:700}
+.stats .lab{font-size:12px;color:var(--sub)}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.mode{display:flex;flex-direction:column;gap:2px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;text-align:left}
+.mode strong{font-size:16px}
+.mode span{font-size:12px;color:var(--sub)}
+.mode.primary{background:var(--pri);border-color:var(--pri);color:#fff}
+.mode.primary span{color:rgba(255,255,255,.85)}
+.mode:active{transform:scale(.985)}
+.bar{height:6px;border-radius:99px;background:#e6eaf2;overflow:hidden;margin:8px 0 4px}
+.bar>i{display:block;height:100%;background:var(--pri);border-radius:99px;transition:width .25s}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.qtype{font-size:12px;background:var(--pri-soft);color:var(--pri);padding:2px 9px;border-radius:99px}
+.qscore{font-size:12px;color:var(--sub)}
+.stem{font-size:17px;line-height:1.77;margin:2px 0 14px;word-break:break-word}
+.stem .ph{display:inline-block;min-width:46px;border-bottom:1.5px solid #9db0d6;margin:0 2px;text-align:center;color:var(--pri)}
+.options{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:#fff;text-align:left;font-size:16px;line-height:1.55}
+.opt .key{flex:0 0 24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#f0f2f7;font-size:13px;font-weight:700;color:var(--sub);margin-top:1px}
+.opt .txt{flex:1;word-break:break-word}
+.opt.sel{border-color:var(--pri)}
+.opt.sel .key{background:var(--pri);color:#fff}
+.opt.ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.ok .key{background:var(--ok);color:#fff}
+.opt.bad{border-color:var(--bad);background:var(--bad-soft)}
+.opt.bad .key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.62}
+.blanks{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+.blankrow{display:flex;align-items:center;gap:8px}
+.blankrow label{font-size:13px;color:var(--sub);flex:0 0 54px}
+.blankrow input{flex:1;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px;font-size:16px;outline:none;background:#fff}
+.blankrow input:focus{border-color:var(--pri)}
+.blankrow input.ok{border-color:var(--ok);background:var(--ok-soft)}
+.blankrow input.bad{border-color:var(--bad);background:var(--bad-soft)}
+.fedbox{border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+.fedbox.ok{background:var(--ok-soft);color:#0b6b3d}
+.fedbox.bad{background:var(--bad-soft);color:#a52822}
+.fedbox.info{background:#f1f3f8;color:var(--sub)}
+.fedbox .ans{font-weight:700;margin-top:4px;word-break:break-word}
+.fedbox .exp{color:var(--txt);margin-top:8px;font-size:14px;white-space:pre-wrap}
+.actions{display:flex;gap:10px;margin-top:16px}
+.btn{flex:1;border-radius:12px;padding:12px 14px;font-size:16px;border:1.5px solid var(--line);background:#fff;color:var(--txt)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.45}
+.btn:active{transform:scale(.985)}
+.fixedfoot{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom))}
+.fixedfoot .inner{max-width:760px;margin:0 auto;display:flex;gap:8px}
+.fixedfoot .btn{padding:10px 8px;font-size:15px}
+.mask{position:fixed;inset:0;background:rgba(15,20,30,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
+.sheet{background:#fff;width:100%;max-width:760px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:82vh;overflow:auto}
+.sheet h3{margin:0 0 10px;font-size:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px}
+.cell{height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:14px;color:var(--txt);display:grid;place-items:center;position:relative}
+.cell.ok{background:var(--ok-soft);border-color:#b9e6cd;color:#0b6b3d}
+.cell.bad{background:var(--bad-soft);border-color:#f6c4c1;color:#a52822}
+.cell.cur{outline:2.5px solid var(--pri);outline-offset:-1px;font-weight:700}
+.cell.done{background:#eef2f9}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--sub);margin:10px 0 2px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.result-big{text-align:center;padding:8px 0 4px}
+.result-big .score{font-size:46px;font-weight:800;color:var(--pri);line-height:1.1}
+.result-big .of{font-size:15px;color:var(--sub)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kv>div{background:#f7f9fc;border-radius:12px;padding:10px 12px}
+.kv b{font-size:19px;display:block}
+.kv span{font-size:12px;color:var(--sub)}
+.searchbox{display:flex;gap:8px}
+.searchbox input{flex:1;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;font-size:15px;outline:none}
+.searchbox input:focus{border-color:var(--pri)}
+.hitlist{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.hit{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;color:var(--sub);text-align:left;background:#fff}
+.hit b{color:var(--txt)}
+.muted{color:var(--sub);font-size:13px}
+.tag{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;background:#f0f2f7;color:var(--sub);margin-left:6px;vertical-align:middle}
+.tag.warn{background:#fff4e0;color:#b26a00}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.settings-row:last-child{border-bottom:none}
+.switch{position:relative;width:46px;height:26px;border-radius:99px;background:#d8dde8;border:none;transition:background .2s}
+.switch.on{background:var(--pri)}
+.switch i{position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.switch.on i{left:23px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:rgba(30,36,48,.9);color:#fff;padding:8px 14px;border-radius:10px;font-size:14px;z-index:80;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media (max-width:480px){.modes{grid-template-columns:1fr 1fr}.stats .num{font-size:21px}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="modal"></div>
+<div class="toast" id="toast"></div>
+<script>
+const DATA = {"title": "军事理论复习——前三章知识小测", "course": "军事理论Ⅰ", "classroom": "2026秋-造价202603,造价202601,勘查202602,勘查202601,造价202602", "totalScore": 151, "count": 138, "generatedFrom": "yuketang exam 4964127", "questions": [{"id": 225996828, "no": 1, "type": "blank", "typeText": "填空题", "score": 1, "stem": "国防的对象是（1）____与武装颠覆。", "blanks": 1, "answer": ["侵略"]}, {"id": 225996831, "no": 2, "type": "blank", "typeText": "填空题", "score": 2, "stem": "国防的基本要素包括主体要素、（1）____要素、目的要素和（2）____要素。", "blanks": 2, "answer": ["对象", "手段"]}, {"id": 225996834, "no": 3, "type": "blank", "typeText": "填空题", "score": 1, "stem": "1937年7月7日,日本发动（1）____,标志着日本帝国主义蓄谋已久的全面侵华战争开始。", "blanks": 1, "answer": ["卢沟桥事变|七七事变"]}, {"id": 225996836, "no": 4, "type": "blank", "typeText": "填空题", "score": 3, "stem": "我军的军兵种包括陆军、海军、空军、火箭军、（1）____、（2）____、信息支援部队、（3）____。", "blanks": 3, "answer": ["军事航天部队", "网络空间部队", "联勤保障部队"]}, {"id": 225996839, "no": 5, "type": "blank", "typeText": "填空题", "score": 1, "stem": "按照军委管总、（1）____、军种主建的总原则。", "blanks": 1, "answer": ["战区主战"]}, {"id": 225996841, "no": 6, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____是公民最重要的一项国防义务。", "blanks": 1, "answer": ["兵役义务"]}, {"id": 225996844, "no": 7, "type": "blank", "typeText": "填空题", "score": 1, "stem": "中国武装力量属于（1）____。", "blanks": 1, "answer": ["人民"]}, {"id": 225996847, "no": 8, "type": "blank", "typeText": "填空题", "score": 1, "stem": "我国国防法规体系按立法权限分为法律、法规、规章和（1）____四个层次。", "blanks": 1, "answer": ["规范性文件"], "note": "第四层教材表述有差异（规范性文件/地方性法规）", "unsure": true}, {"id": 225996850, "no": 9, "type": "blank", "typeText": "填空题", "score": 1, "stem": "国防动员按内容可分为武装力量动员、国民经济动员、人民防空动员、交通战备动员和（1）____动员。", "blanks": 1, "answer": ["政治"]}, {"id": 225996853, "no": 10, "type": "blank", "typeText": "填空题", "score": 1, "stem": "国防动员是指国家为应对战争或其他安全威胁,使社会诸领域由（1）____状态转入战时状态的活动。", "blanks": 1, "answer": ["平时"]}, {"id": 225996856, "no": 11, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____和安全。", "blanks": 1, "answer": ["主权"], "note": "题干残缺，按“主权和安全”补", "unsure": true}, {"id": 225996859, "no": 12, "type": "blank", "typeText": "填空题", "score": 2, "stem": "我国的武装力量由（1）____、（2）____和中国民兵组成。", "blanks": 2, "answer": ["中国人民解放军", "中国人民武装警察部队"]}, {"id": 225996862, "no": 13, "type": "blank", "typeText": "填空题", "score": 1, "stem": "中国武装力量必须坚持全心全意（1）____的根本宗旨。", "blanks": 1, "answer": ["为人民服务"]}, {"id": 225996865, "no": 14, "type": "blank", "typeText": "填空题", "score": 3, "stem": "按照（1）____、战区主战、（2）____的总原则。我军的战区包括东部战区、南部战区、（3）____、北部战区和中部战区。", "blanks": 3, "answer": ["军委管总", "军种主建", "西部战区"]}, {"id": 225996868, "no": 15, "type": "blank", "typeText": "填空题", "score": 2, "stem": "国防的类型可分为扩张型、（1）____、中立型、（2）____。", "blanks": 2, "answer": ["自卫型", "联盟型"]}, {"id": 225996870, "no": 16, "type": "blank", "typeText": "填空题", "score": 2, "stem": "武装力量是（1）____或政治集团所拥有的各种（2）____的总称。", "blanks": 2, "answer": ["国家", "武装组织"]}, {"id": 225996873, "no": 17, "type": "blank", "typeText": "填空题", "score": 1, "stem": "中国人民解放军火箭军主要担负遏制他国对中国使用核武器、遂行（1）____和常规导弹精确打击任务。", "blanks": 1, "answer": ["核反击"]}, {"id": 225996876, "no": 18, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____是不脱离生产的群众武装组织,是中国武装力量的重要组成部分,是人民解放军的助手和后备力量。", "blanks": 1, "answer": ["中国民兵"]}, {"id": 225996879, "no": 19, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____是国泰民安的基本保障,也是安邦治国的头等大事。", "blanks": 1, "answer": ["国防"], "note": "按“国防是国泰民安的基本保障”补", "unsure": true}, {"id": 225996882, "no": 20, "type": "blank", "typeText": "填空题", "score": 1, "stem": "2015年7月1日,全国人大常委会审议通过《国家安全法》,明确规定每年（1）____为全民国家安全教育日。", "blanks": 1, "answer": ["4月15日"]}, {"id": 225996885, "no": 21, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____是国家生存和发展的安全保障。", "blanks": 1, "answer": ["国家安全"]}, {"id": 225996888, "no": 22, "type": "blank", "typeText": "填空题", "score": 1, "stem": "总体国家安全观以（1）____为宗旨,以政治安全为根本,以经济安全为基础。", "blanks": 1, "answer": ["人民安全"]}, {"id": 225996891, "no": 23, "type": "blank", "typeText": "填空题", "score": 1, "stem": "总体国家安全观于（1）____年由习近平总书记首次提出。", "blanks": 1, "answer": ["2014"]}, {"id": 225996893, "no": 24, "type": "blank", "typeText": "填空题", "score": 1, "stem": "当前国际战略格局的基本态势是“一超多强”,并加速向（1）____方向发展。", "blanks": 1, "answer": ["多极化"]}, {"id": 225996895, "no": 25, "type": "blank", "typeText": "填空题", "score": 1, "stem": "坚持党对国家（1）____的领导,是做好国家安全工作的根本原则。", "blanks": 1, "answer": ["安全"]}, {"id": 225996899, "no": 26, "type": "blank", "typeText": "填空题", "score": 1, "stem": "2015年7月,全国人大修订颁布《中华人民共和国国家安全法》,将总体国家安全观的原则要求以（1）____的形式加以明确和固定下来。", "blanks": 1, "answer": ["法律"]}, {"id": 225996901, "no": 27, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____是指国家主权、政权、政治制度、意识形态等方面免受各种威胁和危害的状态,是国家安全的重心和根本,事关党和国家的长治久安、前途命运。", "blanks": 1, "answer": ["政治安全"]}, {"id": 225996905, "no": 28, "type": "blank", "typeText": "填空题", "score": 1, "stem": "随着空间技术的不断发展,（1）____已成为国际战略竞争的制高点。", "blanks": 1, "answer": ["太空"]}, {"id": 225996908, "no": 29, "type": "blank", "typeText": "填空题", "score": 2, "stem": "我国周边国家和地区（1）____问题较多,是世界上（2）____问题较为集中的地区。", "blanks": 2, "answer": ["热点", "热点"], "note": "两空按“热点”补，教材可能另有表述", "unsure": true}, {"id": 225996910, "no": 30, "type": "blank", "typeText": "填空题", "score": 2, "stem": "法定拥有核武器的“五核国”国家是中国、美国、俄罗斯、（1）____、（2）____。", "blanks": 2, "answer": ["英国", "法国"]}, {"id": 225996913, "no": 31, "type": "blank", "typeText": "填空题", "score": 2, "stem": "党的十九大精辟概括习近平领航强军兴军的伟大成就和理论创造,鲜明提出（1）____,为实现党在新时代的强军目标、把（2）____全面建成世界一流军队提供了根本引领和科学指南。", "blanks": 2, "answer": ["习近平强军思想", "人民军队"]}, {"id": 225996916, "no": 32, "type": "blank", "typeText": "填空题", "score": 1, "stem": "（1）____是社会历史的创造者,是推动社会变革的决定力量,也是国家安全的根基所在。", "blanks": 1, "answer": ["人民"]}, {"id": 225996919, "no": 33, "type": "blank", "typeText": "填空题", "score": 1, "stem": "克劳塞维茨的（1）____是外国军事思想的杰出代表,被誉为西方的《孙子兵法》。", "blanks": 1, "answer": ["《战争论》"]}, {"id": 225996922, "no": 34, "type": "blank", "typeText": "填空题", "score": 2, "stem": "党在新时代的强军目标是建设一支听党指挥、（1）____、作风优良的人民军队,把人民军队全面建成（2）____军队。", "blanks": 2, "answer": ["能打胜仗", "世界一流"]}, {"id": 225996925, "no": 35, "type": "blank", "typeText": "填空题", "score": 1, "stem": "2014年4月15日,习近平总书记在中央国家安全委员会第一次全体会议上强调,要准确把握国家安全形势变化新特点新趋势,坚持（1）____,走出一条中国特色国家安全道路。", "blanks": 1, "answer": ["总体国家安全观"]}, {"id": 225996927, "no": 36, "type": "blank", "typeText": "填空题", "score": 2, "stem": "根据宪法和国防法,中华人民共和国的国防领导职权由中共中央、全国人大及其常务委员会、（1）____、国务院、（2）____行使。", "blanks": 2, "answer": ["国家主席", "中央军事委员会"]}, {"id": 225996930, "no": 37, "type": "blank", "typeText": "填空题", "score": 1, "stem": "武装力量是（1）____或政治集团所拥有的各种武装组织的总称。", "blanks": 1, "answer": ["国家"]}, {"id": 225996933, "no": 38, "type": "blank", "typeText": "填空题", "score": 1, "stem": "我国的武装力量由中国人民解放军、中国人民武装警察部队和（1）____组成。", "blanks": 1, "answer": ["中国民兵"]}, {"id": 225996936, "no": 39, "type": "blank", "typeText": "填空题", "score": 1, "stem": "毛泽东军事思想的核心组成部分是（1）____思想。", "blanks": 1, "answer": ["人民战争"]}, {"id": 225996940, "no": 40, "type": "blank", "typeText": "填空题", "score": 1, "stem": "党的十九大精辟概括习近平领航强军兴军的伟大成就和理论创造,鲜明提出（1）____,为实现党在新时代的强军目标、把人民军队全面建成世界一流军队提供了根本引领和科学指南。", "blanks": 1, "answer": ["习近平强军思想"]}, {"id": 225996942, "no": 41, "type": "blank", "typeText": "填空题", "score": 1, "stem": "人民军队的三大民主概括为:“政治民主”、（1）____和“军事民主”。", "blanks": 1, "answer": ["经济民主"]}, {"id": 225996946, "no": 42, "type": "blank", "typeText": "填空题", "score": 1, "stem": "习近平强军思想回答了“新时代建设一支什么样的（1）____、怎样建设人民军队”这一重大时代课题。", "blanks": 1, "answer": ["强大人民军队|人民军队"], "note": "原文多为“强大人民军队”，也可能只填“人民军队”", "unsure": true}, {"id": 225996947, "no": 43, "type": "blank", "typeText": "填空题", "score": 1, "stem": "军队是要准备打仗的,一切工作都必须坚持（1）____导向,向能打仗、打胜仗聚焦。", "blanks": 1, "answer": ["战斗力"]}, {"id": 225996950, "no": 44, "type": "blank", "typeText": "填空题", "score": 1, "stem": "党对军队绝对领导是人民军队的建军之本和（1）____。", "blanks": 1, "answer": ["强军之魂"]}, {"id": 225996954, "no": 45, "type": "single", "typeText": "单选题", "score": 1, "stem": "国防的主体是()。", "options": [{"key": "A", "text": "军队"}, {"key": "B", "text": "国家"}, {"key": "C", "text": "政府"}, {"key": "D", "text": "人民"}], "answer": "B"}, {"id": 225996957, "no": 46, "type": "single", "typeText": "单选题", "score": 1, "stem": "中国人民解放军现设有()个战区。", "options": [{"key": "A", "text": "5"}, {"key": "B", "text": "6"}, {"key": "C", "text": "7"}, {"key": "D", "text": "8"}], "answer": "A"}, {"id": 225996959, "no": 47, "type": "single", "typeText": "单选题", "score": 1, "stem": "每年九月的()个星期六为“全民国防教育日”。", "options": [{"key": "A", "text": "第一"}, {"key": "B", "text": "第二"}, {"key": "C", "text": "第三"}, {"key": "D", "text": "第四"}], "answer": "C"}, {"id": 225996963, "no": 48, "type": "single", "typeText": "单选题", "score": 1, "stem": "中日甲午战争结束后,清政府被迫与日本签订了()。", "options": [{"key": "A", "text": "《天津条约》"}, {"key": "B", "text": "《辛丑条约》"}, {"key": "C", "text": "《马关条约》"}, {"key": "D", "text": "《北京条约》"}], "answer": "C"}, {"id": 225996964, "no": 49, "type": "single", "typeText": "单选题", "score": 1, "stem": "()是全新打造的战略性兵种,是统筹网络信息体系建设运用的关键支撑。", "options": [{"key": "A", "text": "信息支援部队"}, {"key": "B", "text": "联勤保障部队"}, {"key": "C", "text": "武装警察部队"}, {"key": "D", "text": "火箭军"}], "answer": "A"}, {"id": 225996967, "no": 50, "type": "single", "typeText": "单选题", "score": 1, "stem": "我国国防属于()类型。", "options": [{"key": "A", "text": "扩张型"}, {"key": "B", "text": "自卫型"}, {"key": "C", "text": "联盟型"}, {"key": "D", "text": "中立型"}], "answer": "B"}, {"id": 225996970, "no": 51, "type": "single", "typeText": "单选题", "score": 1, "stem": "我国国防建设坚持的战略方针是( )。", "options": [{"key": "A", "text": "积极防御"}, {"key": "B", "text": "全球进攻"}, {"key": "C", "text": "先发制人"}, {"key": "D", "text": "被动防御"}], "answer": "A"}, {"id": 225996973, "no": 52, "type": "single", "typeText": "单选题", "score": 1, "stem": "我国战略威慑的核心力量是()。", "options": [{"key": "A", "text": "陆军"}, {"key": "B", "text": "海军"}, {"key": "C", "text": "火箭军"}, {"key": "D", "text": "空军"}], "answer": "C"}, {"id": 225996976, "no": 53, "type": "single", "typeText": "单选题", "score": 1, "stem": "中国武装力量中,主要担负陆地作战任务的是()。", "options": [{"key": "A", "text": "海军"}, {"key": "B", "text": "空军"}, {"key": "C", "text": "陆军"}, {"key": "D", "text": "火箭军"}], "answer": "C"}, {"id": 225996978, "no": 54, "type": "single", "typeText": "单选题", "score": 1, "stem": "下列不属于国防动员主要内容的是()。", "options": [{"key": "A", "text": "武装力量动员"}, {"key": "B", "text": "政治动员"}, {"key": "C", "text": "经济动员"}, {"key": "D", "text": "外交谈判动员"}], "answer": "D"}, {"id": 225996981, "no": 55, "type": "single", "typeText": "单选题", "score": 1, "stem": "()是国家生存和发展的最基本条件。", "options": [{"key": "A", "text": "文化安全"}, {"key": "B", "text": "生态安全"}, {"key": "C", "text": "国土安全"}, {"key": "D", "text": "网络安全"}], "answer": "C"}, {"id": 225996984, "no": 56, "type": "single", "typeText": "单选题", "score": 1, "stem": "与我们国家陆地上相接壤的国家有()。", "options": [{"key": "A", "text": "13个"}, {"key": "B", "text": "14个"}, {"key": "C", "text": "15个"}, {"key": "D", "text": "16个"}], "answer": "B"}, {"id": 225996987, "no": 57, "type": "single", "typeText": "单选题", "score": 1, "stem": "我国的陆地边界长度是()。", "options": [{"key": "A", "text": "2.2万千米"}, {"key": "B", "text": "1.8万千米"}, {"key": "C", "text": "3万千米"}, {"key": "D", "text": "4万千米"}], "answer": "A"}, {"id": 225996990, "no": 58, "type": "single", "typeText": "单选题", "score": 1, "stem": "下列不与我国在陆地接壤的国家是()", "options": [{"key": "A", "text": "朝鲜"}, {"key": "B", "text": "蒙古"}, {"key": "C", "text": "不丹"}, {"key": "D", "text": "韩国"}], "answer": "D"}, {"id": 225996992, "no": 59, "type": "single", "typeText": "单选题", "score": 1, "stem": "“要谋求自身安全,必须也让别人安全。要谋求自身过得好,也必须让别人过得好”强调的是()。", "options": [{"key": "A", "text": "既重视外部安全,又重视内部安全"}, {"key": "B", "text": "既重视国土安全,又重视国民安全"}, {"key": "C", "text": "既重视发展问题,又重视安全问题"}, {"key": "D", "text": "既重视自身安全,又重视共同安全"}], "answer": "D"}, {"id": 225996997, "no": 60, "type": "single", "typeText": "单选题", "score": 1, "stem": "下列不属于我国当前周边安全主要挑战的是()。", "options": [{"key": "A", "text": "海洋权益争端"}, {"key": "B", "text": "恐怖主义"}, {"key": "C", "text": "霸权势力干涉"}, {"key": "D", "text": "南极领土争夺"}], "answer": "D"}, {"id": 225997000, "no": 61, "type": "single", "typeText": "单选题", "score": 1, "stem": "()在整个国家安全体系中发挥至关重要的支柱和保障作用,关系到国家的生死存亡和长治久安。", "options": [{"key": "A", "text": "社会安全"}, {"key": "B", "text": "军事安全"}, {"key": "C", "text": "资源安全"}, {"key": "D", "text": "科技安全"}], "answer": "B"}, {"id": 225997002, "no": 62, "type": "single", "typeText": "单选题", "score": 1, "stem": "()在国家安全体系中居于最高层次和核心地位,是国家安全的根本,决定和影响着其他各领域的安全。", "options": [{"key": "A", "text": "社会安全"}, {"key": "B", "text": "政治安全"}, {"key": "C", "text": "军事安全"}, {"key": "D", "text": "经济安全"}], "answer": "B"}, {"id": 225997005, "no": 63, "type": "single", "typeText": "单选题", "score": 1, "stem": "我国有()的海岸线。", "options": [{"key": "A", "text": "2.2万千米"}, {"key": "B", "text": "1.8万千米"}, {"key": "C", "text": "2.8万千米"}, {"key": "D", "text": "3.7万千米"}], "answer": "B"}, {"id": 225997008, "no": 64, "type": "single", "typeText": "单选题", "score": 1, "stem": "我国的陆地国土面积约()。", "options": [{"key": "A", "text": "960万平方千米"}, {"key": "B", "text": "960平方千米"}, {"key": "C", "text": "890万平方千米"}, {"key": "D", "text": "860万平方千米"}], "answer": "A"}, {"id": 225997011, "no": 65, "type": "single", "typeText": "单选题", "score": 1, "stem": "()是毛泽东军事思想的核心内容。", "options": [{"key": "A", "text": "人民战争思想"}, {"key": "B", "text": "积极防御"}, {"key": "C", "text": "运动战"}, {"key": "D", "text": "游击战"}], "answer": "A"}, {"id": 225997014, "no": 66, "type": "single", "typeText": "单选题", "score": 1, "stem": "()是中国共产党最早建立和领导的武装力量,是人民解放军的基础。", "options": [{"key": "A", "text": "陆军"}, {"key": "B", "text": "海军"}, {"key": "C", "text": "空军"}, {"key": "D", "text": "火箭军"}], "answer": "A"}, {"id": 225997016, "no": 67, "type": "single", "typeText": "单选题", "score": 1, "stem": "中国采取的国防类型是()", "options": [{"key": "A", "text": "互助联盟型"}, {"key": "B", "text": "侵略扩张型"}, {"key": "C", "text": "自卫防御型"}, {"key": "D", "text": "自主中立型"}], "answer": "C"}, {"id": 225997019, "no": 68, "type": "single", "typeText": "单选题", "score": 1, "stem": "中国人民解放军现役部队不包括()", "options": [{"key": "A", "text": "陆军"}, {"key": "B", "text": "海军"}, {"key": "C", "text": "武警部队"}, {"key": "D", "text": "火箭军"}], "answer": "C"}, {"id": 225997022, "no": 69, "type": "single", "typeText": "单选题", "score": 1, "stem": "中国的核力量由()直接指挥。", "options": [{"key": "A", "text": "中央军委主席"}, {"key": "B", "text": "中央军事委员会"}, {"key": "C", "text": "国务院总理"}, {"key": "D", "text": "全国人大常委会"}], "answer": "A"}, {"id": 225997025, "no": 70, "type": "single", "typeText": "单选题", "score": 1, "stem": "《征兵工作条例》属于()。", "options": [{"key": "A", "text": "法律"}, {"key": "B", "text": "法规"}, {"key": "C", "text": "规章"}, {"key": "D", "text": "地方性法规"}], "answer": "B"}, {"id": 225997028, "no": 71, "type": "single", "typeText": "单选题", "score": 1, "stem": "根据《兵役法》规定,公民履行兵役义务主要形式不包括()。", "options": [{"key": "A", "text": "服现役"}, {"key": "B", "text": "服预备役"}, {"key": "C", "text": "参加军事训练"}, {"key": "D", "text": "参加军事夏令营"}], "answer": "D"}, {"id": 225997030, "no": 72, "type": "single", "typeText": "单选题", "score": 1, "stem": "战时宣传教育和面向社会的思想发动属于()。", "options": [{"key": "A", "text": "武装力量动员"}, {"key": "B", "text": "人民防空动员"}, {"key": "C", "text": "信息动员"}, {"key": "D", "text": "政治动员"}], "answer": "D"}, {"id": 225997033, "no": 73, "type": "single", "typeText": "单选题", "score": 1, "stem": "美国武装力量组成不包括()。", "options": [{"key": "A", "text": "现役部队"}, {"key": "B", "text": "后备役部队"}, {"key": "C", "text": "文职人员"}, {"key": "D", "text": "武装警察部队"}], "answer": "D"}, {"id": 225997036, "no": 74, "type": "single", "typeText": "单选题", "score": 1, "stem": "“天下虽安,忘战必危”出自()", "options": [{"key": "A", "text": "《易·系辞下》"}, {"key": "B", "text": "《司马法·仁本》"}, {"key": "C", "text": "《国策·齐策六》"}, {"key": "D", "text": "《孙子兵法》"}], "answer": "B"}, {"id": 225997039, "no": 75, "type": "single", "typeText": "单选题", "score": 1, "stem": "()是国防强大的基础。", "options": [{"key": "A", "text": "政治开明"}, {"key": "B", "text": "军事科技发展"}, {"key": "C", "text": "军队人才培养"}, {"key": "D", "text": "经济发展"}], "answer": "D"}, {"id": 225997041, "no": 76, "type": "single", "typeText": "单选题", "score": 1, "stem": "()我国第一颗原子弹爆炸成功。", "options": [{"key": "A", "text": "1964年10月"}, {"key": "B", "text": "1966年10月"}, {"key": "C", "text": "1967年6月"}, {"key": "D", "text": "1970年4月"}], "answer": "A"}, {"id": 225997044, "no": 77, "type": "single", "typeText": "单选题", "score": 1, "stem": "《战争论》的作者是()", "options": [{"key": "A", "text": "克劳塞维茨"}, {"key": "B", "text": "拿破仑"}, {"key": "C", "text": "斯大林"}, {"key": "D", "text": "艾森豪威尔"}], "answer": "A"}, {"id": 225997047, "no": 78, "type": "single", "typeText": "单选题", "score": 1, "stem": "决定战争胜负的关键因素是()。", "options": [{"key": "A", "text": "武器的因素"}, {"key": "B", "text": "人的因素"}, {"key": "C", "text": "经济的因素"}, {"key": "D", "text": "政治的因素"}], "answer": "B"}, {"id": 225997049, "no": 79, "type": "single", "typeText": "单选题", "score": 1, "stem": "听党指挥是(),决定军队建设的政治方向。", "options": [{"key": "A", "text": "核心"}, {"key": "B", "text": "保证"}, {"key": "C", "text": "灵魂"}, {"key": "D", "text": "关键"}], "answer": "C"}, {"id": 225997052, "no": 80, "type": "single", "typeText": "单选题", "score": 1, "stem": "能打胜仗是(),反映军队的根本职能和军队建设的根本指向。", "options": [{"key": "A", "text": "核心"}, {"key": "B", "text": "保证"}, {"key": "C", "text": "灵魂"}, {"key": "D", "text": "关键"}], "answer": "A"}, {"id": 225997055, "no": 81, "type": "single", "typeText": "单选题", "score": 1, "stem": "中国人民解放军陆军不包括()", "options": [{"key": "A", "text": "步兵"}, {"key": "B", "text": "炮兵"}, {"key": "C", "text": "第二炮兵"}, {"key": "D", "text": "装甲兵"}], "answer": "C"}, {"id": 225997058, "no": 82, "type": "single", "typeText": "单选题", "score": 1, "stem": "公民履行义务兵役主要有()", "options": [{"key": "A", "text": "服现役"}, {"key": "B", "text": "接受军事训练"}, {"key": "C", "text": "服预备役"}, {"key": "D", "text": "担任城管队员"}], "answer": "A"}, {"id": 225997061, "no": 83, "type": "single", "typeText": "单选题", "score": 1, "stem": "国家利益不包括()", "options": [{"key": "A", "text": "核心利益"}, {"key": "B", "text": "重大利益"}, {"key": "C", "text": "一般利益"}, {"key": "D", "text": "切身利益"}], "answer": "D"}, {"id": 225997064, "no": 84, "type": "single", "typeText": "单选题", "score": 1, "stem": "毛泽东人民战争思想的基本原理是。()", "options": [{"key": "A", "text": "革命战争是群众的战争"}, {"key": "B", "text": "兵民是胜利之本"}, {"key": "C", "text": "人是战争胜负的决定因素,武器是重要因素"}, {"key": "D", "text": "战争伟力之最深厚的根源存在于民众之中"}, {"key": "E", "text": "以上都是"}], "answer": "E"}, {"id": 225997067, "no": 85, "type": "judge", "typeText": "判断题", "score": 1, "stem": "军事手段是国防的唯一手段。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997070, "no": 86, "type": "judge", "typeText": "判断题", "score": 1, "stem": "中国人民解放军预备役部队由党中央、中央军委集中统一领导。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997074, "no": 87, "type": "judge", "typeText": "判断题", "score": 1, "stem": "国防的目的主要是捍卫国家的主权,统一,领土完整和安全。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997076, "no": 88, "type": "judge", "typeText": "判断题", "score": 1, "stem": "台湾问题事关国家主权和领土完整,是中国国家核心利益所在。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997079, "no": 89, "type": "judge", "typeText": "判断题", "score": 1, "stem": "国防政策有其鲜明的阶级性,不同的国家有不同的国防政策。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997082, "no": 90, "type": "judge", "typeText": "判断题", "score": 1, "stem": "国防的行为主体是人民。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997085, "no": 91, "type": "judge", "typeText": "判断题", "score": 1, "stem": "中国采取的国防类型是互助联盟型。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997088, "no": 92, "type": "judge", "typeText": "判断题", "score": 1, "stem": "在我国少数民族的人可以不服兵役。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997090, "no": 93, "type": "judge", "typeText": "判断题", "score": 1, "stem": "中国的核力量由中央军委主席直接指挥。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997093, "no": 94, "type": "judge", "typeText": "判断题", "score": 1, "stem": "坚持中国共产党对国家安全工作的绝对领导。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997096, "no": 95, "type": "judge", "typeText": "判断题", "score": 1, "stem": "兵役义务是公民最重要的一项国防义务。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997099, "no": 96, "type": "judge", "typeText": "判断题", "score": 1, "stem": "防止武装侵略和非武装侵略,是国防的首要任务。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true, "note": "按常见表述判为正确", "unsure": true}, {"id": 225997100, "no": 97, "type": "judge", "typeText": "判断题", "score": 1, "stem": "公民和组织在国防活动中享有的经济损失补偿,与其在民事活动中享有的损害赔偿是相同的。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997103, "no": 98, "type": "judge", "typeText": "判断题", "score": 1, "stem": "我国国防领导体制的一个基本特征,就是强调中国共产党在国防领导中的决定性地位和作用。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997106, "no": 99, "type": "judge", "typeText": "判断题", "score": 1, "stem": "后勤建设是军民融合发展的重点,也是衡量军民融合发展水平的重要标志。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false, "note": "按“国防科技工业是军民融合重点”判为错", "unsure": true}, {"id": 225997109, "no": 100, "type": "judge", "typeText": "判断题", "score": 1, "stem": "中国的领土面积是九百六十万平方千米。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997112, "no": 101, "type": "judge", "typeText": "判断题", "score": 1, "stem": "维护国家安全只要有强大的军队就可以了。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997114, "no": 102, "type": "judge", "typeText": "判断题", "score": 1, "stem": "传统安全与非传统安全不仅有产生先后、表现形式不同的区分,也有轻重的区分。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false, "note": "按“两种安全无轻重之分”判为错", "unsure": true}, {"id": 225997117, "no": 103, "type": "judge", "typeText": "判断题", "score": 1, "stem": "事关国家政权、主权和领土完整等核心利益,维护安全必须有保底手段,绝不退让。而一些重要程度相对较低的利益,可以通过谈判磋商的方式进行维护。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997121, "no": 104, "type": "judge", "typeText": "判断题", "score": 1, "stem": "事实证明,影响台海局势稳定的根源并未消除,“台独”分裂势力及其分裂活动仍然是两岸关系和平发展的最大威胁。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997123, "no": 105, "type": "judge", "typeText": "判断题", "score": 1, "stem": "当今世界,意识形态领域看不见硝烟的战争无处不在,政治领域没有枪炮的较量一直未停。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997126, "no": 106, "type": "judge", "typeText": "判断题", "score": 1, "stem": "国家安全不仅指军事安全,还包括政治、经济、文化、生态等多领域安全。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997129, "no": 107, "type": "judge", "typeText": "判断题", "score": 1, "stem": "当今时代主题仍是和平与发展,但世界并不太平。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997132, "no": 108, "type": "judge", "typeText": "判断题", "score": 1, "stem": "总体国家安全观只需要关注军事安全,其他领域安全不属于国家安全范畴。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997135, "no": 109, "type": "judge", "typeText": "判断题", "score": 1, "stem": "国家安全是一个动态概念,威胁国家安全的危险要素是随着时代发展而变化的,随着国际形势的发展变化。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997138, "no": 110, "type": "judge", "typeText": "判断题", "score": 1, "stem": "印度在作战对象上,由过去强调 “淡巴重中”调整为“中巴并重”。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true, "note": "按教材“淡巴重中→中巴并重”判为对", "unsure": true}, {"id": 225997141, "no": 111, "type": "judge", "typeText": "判断题", "score": 1, "stem": "“一超多强”是当前乃至今后相当长时期内世界主要战略力量对比的总体态势和总体特征。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997144, "no": 112, "type": "judge", "typeText": "判断题", "score": 1, "stem": "世界很多国家和地区因传统政治体制与主流政党解决经济与社会危机的能力明显削弱,为民粹主义的发展提供了机会。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997146, "no": 113, "type": "judge", "typeText": "判断题", "score": 1, "stem": "与我们国家陆地上相接壤的国家有15个。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997149, "no": 114, "type": "judge", "typeText": "判断题", "score": 1, "stem": "半岛核问题的根源,在于美国对朝鲜的长期施压导致朝方采取强烈的反弹举措,这是朝美对抗的产物。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997152, "no": 115, "type": "judge", "typeText": "判断题", "score": 1, "stem": "在战争与政治的关系问题上,古人认识到战争对于政治的从属性,认为战争是本质,政治是现象。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997155, "no": 116, "type": "judge", "typeText": "判断题", "score": 1, "stem": "战争的根本目的在于政治,而不在于经济。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997158, "no": 117, "type": "judge", "typeText": "判断题", "score": 1, "stem": "国防活动中,权利和义务的一致性并不直观,甚至在一定范围或一定层次上表现为不对等、不平等。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997161, "no": 118, "type": "judge", "typeText": "判断题", "score": 1, "stem": "现代国防是国家军队数量的体现。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997163, "no": 119, "type": "judge", "typeText": "判断题", "score": 1, "stem": "一个国家只要不被侵略就是安全的。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997166, "no": 120, "type": "judge", "typeText": "判断题", "score": 1, "stem": "我国最早的兵书是《孙子兵法》。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997168, "no": 121, "type": "judge", "typeText": "判断题", "score": 1, "stem": "党在新时代的强军目标是建设一支听党指挥、能打胜仗、作风优良的人民军队。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997171, "no": 122, "type": "judge", "typeText": "判断题", "score": 1, "stem": "孙武主张上兵伐谋,其次伐交,其次伐兵,其下攻城,意思是最好的是以谋制胜,使敌人屈服。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997174, "no": 123, "type": "judge", "typeText": "判断题", "score": 1, "stem": "军事思想来源于军事实践,又给军事实践以理论指导,并接受军事实践的检验。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997177, "no": 124, "type": "judge", "typeText": "判断题", "score": 1, "stem": "欧盟作为联盟型国防的主要代表组织,在国际社会中发挥着重要作用。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false, "note": "联盟型国防通常举北约，欧盟判为错", "unsure": true}, {"id": 225997179, "no": 125, "type": "judge", "typeText": "判断题", "score": 1, "stem": "邓小平新时期军队建设思想强调军队建设要服从和服务于国家经济建设大局。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997182, "no": 126, "type": "judge", "typeText": "判断题", "score": 1, "stem": "克劳塞维茨提出“战争是政治通过另一种手段的继续”。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997185, "no": 127, "type": "judge", "typeText": "判断题", "score": 1, "stem": "总体国家安全观仅涵盖军事、政治、国土等传统安全领域,不涉及非传统安全。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997188, "no": 128, "type": "judge", "typeText": "判断题", "score": 1, "stem": "中国人民解放军现役部队是国家常备军,预备役部队不属于解放军序列。( )", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997191, "no": 129, "type": "judge", "typeText": "判断题", "score": 1, "stem": "《孙子兵法》的作者是孙膑,是我国现存最早的兵书。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997195, "no": 130, "type": "judge", "typeText": "判断题", "score": 1, "stem": "“上兵伐谋,其次伐交,其次伐兵,其下攻城”出自《孙子兵法》。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997198, "no": 131, "type": "judge", "typeText": "判断题", "score": 1, "stem": "毛泽东军事思想的核心是人民战争思想。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997201, "no": 132, "type": "judge", "typeText": "判断题", "score": 1, "stem": "孙武提出“知己知彼,百战不殆”,强调作战要熟知敌我情况。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997204, "no": 133, "type": "judge", "typeText": "判断题", "score": 1, "stem": "军事思想只研究战争的打法,不研究国防建设相关内容。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997207, "no": 134, "type": "judge", "typeText": "判断题", "score": 1, "stem": "人民军队的三大民主是政治民主、经济民主、军事民主。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997210, "no": 135, "type": "judge", "typeText": "判断题", "score": 1, "stem": "邓小平新时期军队建设思想提出,军队要走数量规模型的发展道路。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997212, "no": 136, "type": "judge", "typeText": "判断题", "score": 1, "stem": "战争是政治的继续,这一观点是克劳塞维茨的重要论断。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": true}, {"id": 225997215, "no": 137, "type": "judge", "typeText": "判断题", "score": 1, "stem": "古代军事思想只包含中国的兵家理论,没有国外相关内容。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}, {"id": 225997217, "no": 138, "type": "judge", "typeText": "判断题", "score": 1, "stem": "习近平强军思想不属于现代军事思想的组成部分。()", "options": [{"key": "true", "text": "正确"}, {"key": "false", "text": "错误"}], "answer": false}], "answerSource": "AI 参考版（非官方）"};
+
+/* ---------------- 存储 ---------------- */
+const LS_KEY = 'military_quiz_v1';
+let state = loadState();
+function loadState(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(raw){ const s = JSON.parse(raw); s.records = s.records||{}; s.fav = s.fav||[]; return s; }
+  }catch(e){}
+  return { records:{}, fav:[], settings:{autoJudge:true, remember:true}, exam:null };
+}
+function saveState(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(state)); }catch(e){} }
+
+/* ---------------- 工具 ---------------- */
+const esc = s => String(s==null?'':s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._tid); t._tid = setTimeout(()=>t.classList.remove('show'), 1600);
+}
+function norm(s){
+  return String(s==null?'':s)
+    .replace(/[\s\u3000]+/g,'')
+    .replace(/[，。、；：？！,.;:?!'"“”‘’（）()《》<>\-—_]/g,'')
+    .toLowerCase();
+}
+function normBlank(s){ return norm(s).replace(/[」『』【】\[\]]/g,''); }
+
+const QS = DATA.questions;
+const QMAP = {}; QS.forEach(q=>QMAP[q.id]=q);
+
+/* ---------------- 状态查询 ---------------- */
+function rec(id){ return state.records[id] || null; }
+function covered(){ return QS.filter(q=>rec(q.id)).length; }
+function correctCount(){ return QS.filter(q=>rec(q.id) && rec(q.id).c===true).length; }
+function wrongIds(){ return QS.filter(q=>rec(q.id) && rec(q.id).c===false).map(q=>q.id); }
+function hasAnswer(q){ return q.answer!=null && q.answer!=='' && !(Array.isArray(q.answer)&&q.answer.length===0); }
+
+/* ---------------- 判分 ---------------- */
+function judge(q, user){
+  if(!hasAnswer(q)) return null;
+  if(q.type==='single' || q.type==='multi'){
+    const a = Array.isArray(q.answer)?q.answer:[q.answer];
+    const u = Array.isArray(user)?user:[user];
+    return a.length===u.length && a.every(x=>u.includes(x));
+  }
+  if(q.type==='judge'){
+    const a = q.answer===true || q.answer==='true' || q.answer==='正确';
+    const u = user===true || user==='true';
+    return a===u;
+  }
+  if(q.type==='blank'){
+    const ans = Array.isArray(q.answer)?q.answer:[q.answer];
+    const usr = Array.isArray(user)?user:[user];
+    if(usr.length<ans.length) return false;
+    return ans.every((a,i)=>{
+      const alts = String(a).split('|').map(x=>x.trim()).filter(Boolean);
+      return alts.some(alt=>normBlank(alt)===normBlank(usr[i]||''));
+    });
+  }
+  return null;
+}
+function answerText(q){
+  if(!hasAnswer(q)) return '（题库未附参考答案）';
+  if(q.type==='single'||q.type==='multi'){
+    const a = Array.isArray(q.answer)?q.answer:[q.answer];
+    return a.map(k=>{
+      const o = (q.options||[]).find(x=>x.key===k);
+      return o ? k+'. '+o.text : k;
+    }).join('  ');
+  }
+  if(q.type==='judge') return (q.answer===true||q.answer==='true')?'正确':'错误';
+  if(q.type==='blank') return (Array.isArray(q.answer)?q.answer:[q.answer]).map((a,i)=>`（${i+1}）${a}`).join('  ');
+  return String(q.answer);
+}
+
+/* ---------------- 路由 ---------------- */
+let view = {name:'home'};
+let quiz = null; // {mode,title,ids,idx,answers:{},submitted:{}}
+function go(v){ view=v; render(); window.scrollTo(0,0); }
+
+function render(){
+  const app = document.getElementById('app');
+  if(view.name==='home') app.innerHTML = htmlHome();
+  else if(view.name==='quiz') app.innerHTML = htmlQuiz();
+  else if(view.name==='result') app.innerHTML = htmlResult();
+  else if(view.name==='settings') app.innerHTML = htmlSettings();
+  else app.innerHTML = '<div class="card">?</div>';
+  bindCommon();
+}
+
+/* ---------------- 首页 ---------------- */
+function htmlHome(){
+  const total = QS.length, cov = covered(), cor = correctCount();
+  const rate = cov? Math.round(cor/cov*100):0;
+  const wl = wrongIds().length;
+  return `
+  <div class="topbar">
+    <div class="title">${esc(DATA.title)}</div>
+    <span class="pill">${esc(DATA.course||'')}</span>
+    <button class="back" onclick="go({name:'settings'})" title="设置">⚙</button>
+  </div>
+  <div class="card">
+    <h1>📘 军事理论刷题</h1>
+    <div class="sub">${esc(DATA.course||'')} · ${total} 题 · 满分 ${DATA.totalScore||0} 分</div>
+    <div class="sub" style="margin-top:4px">答案来源：<b>${esc(DATA.answerSource||'未标注')}</b> · 仅供刷题记忆，最终以老师公布为准</div>
+    <div class="bar"><i style="width:${total?cov/total*100:0}%"></i></div>
+    <div class="stats" style="margin-top:12px">
+      <div><div class="num">${total}</div><div class="lab">总题数</div></div>
+      <div><div class="num">${cov}</div><div class="lab">已作答</div></div>
+      <div><div class="num">${cov?rate+'%':'--'}</div><div class="lab">正确率</div></div>
+    </div>
+  </div>
+  <div class="modes">
+    <button class="mode primary" onclick="startQuiz('study')"><strong>学习模式</strong><span>按顺序学 · 随时看答案</span></button>
+    <button class="mode primary" onclick="startQuiz('order')"><strong>顺序练习</strong><span>按试卷原顺序过一遍</span></button>
+    <button class="mode primary" onclick="startQuiz('random')"><strong>随机练习</strong><span>打乱顺序刷题</span></button>
+    <button class="mode" onclick="startQuiz('single')"><strong>单选题专项</strong><span>${QS.filter(q=>q.type==='single').length} 题</span></button>
+    <button class="mode" onclick="startQuiz('judge')"><strong>判断题专项</strong><span>${QS.filter(q=>q.type==='judge').length} 题</span></button>
+    <button class="mode" onclick="startQuiz('blank')"><strong>填空题专项</strong><span>${QS.filter(q=>q.type==='blank').length} 题</span></button>
+    <button class="mode" onclick="startQuiz('wrong')"><strong>错题本</strong><span>${wl?wl+' 道待巩固':'暂无错题'}</span></button>
+    <button class="mode" onclick="startQuiz('fav')"><strong>收藏夹</strong><span>${state.fav.length?state.fav.length+' 道已收藏':'点 ⭐ 收藏题目'}</span></button>
+    <button class="mode" onclick="startQuiz('exam')"><strong>模拟考试</strong><span>随机 ${Math.min(30,total)} 题 · 交卷计分</span></button>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <div class="searchbox">
+      <input id="searchInput" placeholder="搜索题干关键词…" oninput="onSearch(this.value)">
+    </div>
+    <div class="hitlist" id="hitlist"></div>
+  </div>`;
+}
+
+function onSearch(kw){
+  const w = kw.trim().toLowerCase();
+  const box = document.getElementById('hitlist');
+  if(!w){ box.innerHTML=''; return; }
+  const hits = QS.filter(q=>q.stem.toLowerCase().includes(w)).slice(0,20);
+  box.innerHTML = hits.length? hits.map(q=>`<button class="hit" onclick="jumpTo('${q.id}')"><b>${q.no}. [${esc(q.typeText||'')}]</b> ${esc(q.stem.slice(0,60))}</button>`).join('') : '<div class="muted">没有匹配的题目</div>';
+}
+function jumpTo(id){
+  const idx = QS.findIndex(q=>q.id===id);
+  quiz = {mode:'order', title:'顺序练习', ids:QS.map(q=>q.id), idx, answers:{}, submitted:{}, revealed:{}};
+  go({name:'quiz'});
+}
+
+/* ---------------- 开始练习 ---------------- */
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
+function startQuiz(mode){
+  let ids, title;
+  if(mode==='study'){ ids=QS.map(q=>q.id); title='学习模式'; }
+  else if(mode==='order'){ ids=QS.map(q=>q.id); title='顺序练习'; }
+  else if(mode==='random'){ ids=shuffle(QS.map(q=>q.id)); title='随机练习'; }
+  else if(mode==='single'||mode==='judge'||mode==='blank'){
+    ids=QS.filter(q=>q.type===mode).map(q=>q.id);
+    title={single:'单选题专项',judge:'判断题专项',blank:'填空题专项'}[mode];
+  }
+  else if(mode==='wrong'){ ids=wrongIds(); title='错题本'; }
+  else if(mode==='fav'){ ids=QS.filter(q=>state.fav.includes(q.id)).map(q=>q.id); title='收藏夹'; }
+  else if(mode==='exam'){ ids=shuffle(QS.map(q=>q.id)).slice(0,Math.min(30,QS.length)); title='模拟考试'; }
+  else return;
+  if(!ids.length){ toast('这里暂时是空的'); return; }
+  quiz = {mode, title, ids, idx:0, answers:{}, submitted:{}, revealed:{}};
+  if(mode==='exam') state.exam = {ids, answers:{}, submitted:{}, start:Date.now()};
+  go({name:'quiz'});
+}
+
+/* ---------------- 答题页 ---------------- */
+function curQ(){ return QMAP[quiz.ids[quiz.idx]]; }
+function htmlQuiz(){
+  const q = curQ();
+  if(!q) return '<div class="card">题目不存在</div>';
+  const total = quiz.ids.length, i = quiz.idx;
+  const a = quiz.answers[q.id];
+  const sub = quiz.submitted[q.id];
+  const revealed = !!(quiz.revealed && quiz.revealed[q.id]);
+  const showAns = sub || revealed || (quiz.mode==='recite');
+  const fav = state.fav.includes(q.id);
+  let body='';
+  if(q.type==='single'||q.type==='multi'||q.type==='judge'){
+    const opts = q.options||[];
+    body = `<div class="options">${opts.map(o=>{
+      let cls='opt';
+      const chosen = (Array.isArray(a)?a:[a]).includes(o.key);
+      if(sub){ if(o.key===q.answer) cls+=' ok'; else if(chosen) cls+=' bad'; else cls+=' dim'; }
+      else if(revealed){ if(o.key===q.answer) cls+=' ok'; else cls+=' dim'; }
+      else if(chosen) cls+=' sel';
+      return `<button class="${cls}" onclick="chooseOption('${o.key}')"><span class="key">${esc(q.type==='judge'?(o.key==='true'?'✓':'✗'):o.key)}</span><span class="txt">${esc(o.text)}</span></button>`;
+    }).join('')}</div>`;
+  } else if(q.type==='blank'){
+    const n = q.blanks||1;
+    const arr = Array.isArray(a)?a:[];
+    body = `<div class="blanks">${Array.from({length:n},(_,k)=>`
+      <div class="blankrow"><label>第 ${k+1} 空</label>
+      <input id="bk${k}" value="${esc(arr[k]||'')}" ${(sub||revealed)?'disabled':''} placeholder="${revealed?'（已显示答案）':'输入答案'}" onkeydown="if(event.key==='Enter')submitBlank()" />
+      </div>`).join('')}</div>
+      ${(!sub&&!revealed)?`<div class="actions"><button class="btn pri" onclick="submitBlank()">提交答案</button></div>`:''}`;
+  }
+  let fed='';
+  if(sub){
+    const ok = quiz.submitted[q.id]===true;
+    fed = `<div class="fedbox ${ok?'ok':(quiz.submitted[q.id]===false?'bad':'info')}">
+      <div>${ok?'✅ 回答正确':(quiz.submitted[q.id]===false?'❌ 回答错误':'已记录')}</div>
+      <div class="ans">参考答案：${esc(answerText(q))}</div>
+      ${q.note?`<div class="exp">⚠ ${esc(q.note)}</div>`:''}
+    </div>`;
+  } else if(revealed){
+    fed = `<div class="fedbox info">
+      <div>📖 学习模式 · 参考答案</div>
+      <div class="ans">${esc(answerText(q))}</div>
+      ${q.note?`<div class="exp">⚠ ${esc(q.note)}</div>`:''}
+    </div>`;
+  }
+  const revealBtn = (quiz.mode==='study' && !sub && !revealed)
+    ? `<div class="actions"><button class="btn" onclick="revealAnswer()">显示答案</button></div>`
+    : '';
+  return `
+  <div class="topbar">
+    <button class="back" onclick="quitQuiz()">←</button>
+    <div class="title">${esc(quiz.title)} <span class="muted">${i+1}/${total}</span></div>
+    <span class="tag">${esc(q.typeText||'')}</span>
+    <button class="back" onclick="toggleFav()" title="收藏">${fav?'⭐':'☆'}</button>
+  </div>
+  <div class="bar"><i style="width:${(i+1)/total*100}%"></i></div>
+  <div class="card">
+    <div class="qhead">
+      <span class="qtype">第 ${i+1} 题 · ${esc(q.typeText||'')}${q.unsure?' <span class="tag warn">存疑</span>':''}</span>
+      <span class="qscore">${q.score||1} 分</span>
+    </div>
+    <div class="stem">${esc(q.stem)}</div>
+    ${body}
+    ${revealBtn}
+    ${fed}
+  </div>
+  <div class="fixedfoot"><div class="inner">
+    <button class="btn ghost" onclick="prevQ()" ${i===0?'disabled':''}>上一题</button>
+    <button class="btn ghost" onclick="openSheet()">答题卡</button>
+    <button class="btn ${showAns?'pri':''}" id="nextBtn" onclick="nextQ()">${i===total-1?(quiz.mode==='exam'?'交卷':'完成'):((showAns||quiz.mode==='study')?'下一题':'跳过')}</button>
+  </div></div>`;
+}
+
+function chooseOption(key){
+  const q = curQ();
+  if(quiz.submitted[q.id]) return; // 已判过
+  if(quiz.mode==='study' && quiz.revealed && quiz.revealed[q.id]){ toast('已显示答案，点“下一题”继续'); return; }
+  let ans;
+  if(q.type==='multi'){
+    const cur = Array.isArray(quiz.answers[q.id])?quiz.answers[q.id].slice():[];
+    const at = cur.indexOf(key);
+    if(at>=0) cur.splice(at,1); else cur.push(key);
+    ans = cur;
+  } else ans = key;
+  quiz.answers[q.id]=ans;
+  if(q.type!=='multi'){ checkAnswer(); }
+  else { render(); }
+}
+function submitBlank(){
+  const q = curQ();
+  const n = q.blanks||1;
+  const arr = Array.from({length:n},(_,k)=>(document.getElementById('bk'+k)||{}).value||'');
+  quiz.answers[q.id]=arr;
+  checkAnswer();
+}
+function checkAnswer(){
+  const q = curQ();
+  const res = judge(q, quiz.answers[q.id]);
+  if(res===null){
+    quiz.submitted[q.id]='na';
+    toast('本题暂无参考答案，已记录作答');
+  } else {
+    quiz.submitted[q.id]=res;
+    // 写全局记录（只记最后一次结果，答对则移出错题）
+    const prev = state.records[q.id]||{};
+    state.records[q.id]={u:quiz.answers[q.id], c:res, t:Date.now(), tries:(prev.tries||0)+1};
+    if(res===true){ const at=state.fav.indexOf(q.id); /* 保留收藏 */ void at; }
+    saveState();
+  }
+  render();
+}
+
+/* ---------------- 学习模式：显示答案 ---------------- */
+function revealAnswer(){
+  const q = curQ();
+  if(!q) return;
+  if(!quiz.revealed) quiz.revealed = {};
+  quiz.revealed[q.id] = true;
+  render();
+  const box = document.querySelector('.fedbox');
+  if(box) box.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ---------------- 翻题 ---------------- */
+function nextQ(){
+  if(quiz.idx >= quiz.ids.length-1){
+    if(quiz.mode==='exam'){ finishExam(); return; }
+    quiz.idx = 0;
+    toast('已到最后一题，从头开始');
+    render(); window.scrollTo(0,0);
+    return;
+  }
+  quiz.idx++; render(); window.scrollTo(0,0);
+}
+function prevQ(){ if(quiz.idx>0){ quiz.idx--; render(); window.scrollTo(0,0); } }
+function quitQuiz(){ if(quiz.mode==='exam' && !state.exam?.finished){ if(confirm('退出模拟考试？本次作答不保存到成绩。')){ quiz=null; go({name:'home'}); } return;} quiz=null; go({name:'home'}); }
+
+function toggleFav(){
+  const q = curQ();
+  const i = state.fav.indexOf(q.id);
+  if(i>=0){ state.fav.splice(i,1); toast('已取消收藏'); }
+  else { state.fav.push(q.id); toast('已收藏 ⭐'); }
+  saveState(); render();
+}
+
+/* ---------------- 答题卡 ---------------- */
+function openSheet(){
+  const m = document.getElementById('modal');
+  const cells = quiz.ids.map((id,i)=>{
+    const q=QMAP[id], sub=quiz.submitted[id], recd = quiz.mode==='exam'?null:rec(id);
+    let cls='cell';
+    if(sub===true) cls+=' ok'; else if(sub===false) cls+=' bad'; else if(sub) cls+=' done';
+    if(i===quiz.idx) cls+=' cur';
+    return `<button class="${cls}" onclick="jumpIdx(${i})">${i+1}</button>`;
+  }).join('');
+  m.innerHTML = `<div class="mask" onclick="if(event.target===this)closeSheet()"><div class="sheet">
+    <h3>答题卡 · 共 ${quiz.ids.length} 题</h3>
+    <div class="grid">${cells}</div>
+    <div class="legend"><span><i class="dot" style="background:#e6f7ee"></i>已答对</span><span><i class="dot" style="background:#fdecea"></i>答错</span><span><i class="dot" style="background:#eef2f9"></i>已作答</span><span><i class="dot" style="background:#fff;border:1px solid #ddd"></i>未作答</span></div>
+    <div class="actions"><button class="btn" onclick="closeSheet()">关闭</button></div>
+  </div></div>`;
+}
+function jumpIdx(i){ quiz.idx=i; closeSheet(); render(); window.scrollTo(0,0); }
+function closeSheet(){ document.getElementById('modal').innerHTML=''; }
+document.addEventListener('click', e=>{ if(e.target && e.target.classList && e.target.classList.contains('mask')) closeSheet(); });
+
+/* ---------------- 模拟考试结果 ---------------- */
+function finishExam(){
+  const ids = quiz.ids;
+  const total = ids.length;
+  let correct=0, wrong=0, done=0;
+  ids.forEach(id=>{
+    const q=QMAP[id], sub=quiz.submitted[id];
+    if(sub===true||sub===false) done++;
+    if(sub===true) correct++; else if(sub===false) wrong++;
+    if(sub===true||sub===false){
+      state.records[id]={u:quiz.answers[id], c:sub, t:Date.now()};
+    }
+  });
+  state.exam = {finished:true, total, correct, wrong, done, score: Math.round(correct/total*100), title:quiz.title};
+  saveState();
+  quiz = null;
+  go({name:'result'});
+}
+function htmlResult(){
+  const e = state.exam||{};
+  return `
+  <div class="topbar"><button class="back" onclick="go({name:'home'})">←</button><div class="title">模拟考试成绩</div></div>
+  <div class="card result-big">
+    <div class="score">${e.score!=null?e.score:'--'}</div>
+    <div class="of">/ 100 分</div>
+    <div class="kv">
+      <div><b>${e.correct||0}</b><span>答对</span></div>
+      <div><b>${e.wrong||0}</b><span>答错</span></div>
+    </div>
+    <div class="sub" style="margin-top:10px">共 ${e.total||0} 题 · 已答 ${e.done||0} 题</div>
+  </div>
+  <div class="actions">
+    <button class="btn pri" onclick="go({name:'home'})">返回首页</button>
+    <button class="btn" onclick="startQuiz('wrong')">去错题本</button>
+  </div>`;
+}
+
+/* ---------------- 设置 ---------------- */
+function htmlSettings(){
+  return `
+  <div class="topbar"><button class="back" onclick="go({name:'home'})">←</button><div class="title">设置</div></div>
+  <div class="card">
+    <div class="settings-row"><div>收藏题目</div><div class="muted">${state.fav.length} 题</div></div>
+    <div class="settings-row"><div>已作答记录</div><div class="muted">${covered()} / ${QS.length} 题</div></div>
+    <div class="settings-row"><div>错题数</div><div class="muted">${wrongIds().length} 题</div></div>
+    <div class="actions">
+      <button class="btn" onclick="if(confirm('清空错题本？（不影响收藏）')){clearWrong()}">清空错题</button>
+      <button class="btn" onclick="if(confirm('清空全部练习记录？')){clearAll()}">清空记录</button>
+    </div>
+  </div>
+  <div class="card muted">数据保存在本机浏览器 localStorage，换浏览器或清理缓存会丢失进度。</div>`;
+}
+function clearWrong(){
+  QS.forEach(q=>{ const r=state.records[q.id]; if(r && r.c===false) delete state.records[q.id]; });
+  saveState(); toast('错题已清空'); render();
+}
+function clearAll(){
+  state.records={}; state.exam=null; saveState(); toast('记录已清空'); render();
+}
+
+/* ---------------- 键盘 ---------------- */
+document.addEventListener('keydown', e=>{
+  if(view.name!=='quiz') return;
+  if(/input|textarea/i.test(e.target.tagName)) return;
+  const q = curQ(); if(!q) return;
+  const k = e.key;
+  if(k==='ArrowLeft'){ prevQ(); e.preventDefault(); }
+  else if(k==='ArrowRight' || k==='Enter'){ nextQ(); e.preventDefault(); }
+  else if(k==='f'||k==='F'){ toggleFav(); }
+  else if((k==='a'||k==='A') && quiz.mode==='study'){ if(!quiz.submitted[q.id]) revealAnswer(); }
+  else if(k==='1'||k==='2'||k==='3'||k==='4'||k==='5'||k==='6'){
+    if(q.type==='single'||q.type==='judge'||q.type==='multi'){
+      const idx=Number(k)-1; const o=(q.options||[])[idx];
+      if(o) chooseOption(o.key);
+    }
+  }
+});
+
+function bindCommon(){}
+
+go({name:'home'});
+</script>
+</body>
+</html>
