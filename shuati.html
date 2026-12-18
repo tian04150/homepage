@@ -209,7 +209,13 @@ let view = {name:'home'};
 let quiz = null; // {mode,title,ids,idx,answers:{},submitted:{}}
 function go(v){ view=v; render(); window.scrollTo(0,0); }
 
+const PROG_KEY='military_quiz_progress_v1';
+function saveProgress(){ try{ if(quiz && quiz.mode!=='exam') localStorage.setItem(PROG_KEY, JSON.stringify(quiz)); }catch(e){} }
+function loadProgress(){ try{ const q=JSON.parse(localStorage.getItem(PROG_KEY)); if(q&&q.ids&&q.ids.length&&QMAP[q.ids[q.idx]]) return q; }catch(e){} return null; }
+function clearProgress(){ try{ localStorage.removeItem(PROG_KEY); }catch(e){} }
+function resumeQuiz(){ const q=loadProgress(); if(q){ quiz=q; go({name:'quiz'}); toast('已恢复到第 '+(q.idx+1)+' 题'); } }
 function render(){
+  saveProgress();
   const app = document.getElementById('app');
   if(view.name==='home') app.innerHTML = htmlHome();
   else if(view.name==='quiz') app.innerHTML = htmlQuiz();
@@ -241,6 +247,7 @@ function htmlHome(){
       <div><div class="num">${cov?rate+'%':'--'}</div><div class="lab">正确率</div></div>
     </div>
   </div>
+  ${(()=>{const pr=loadProgress(); return pr?`<div class="card" style="margin-bottom:12px"><button class="btn pri" style="width:100%" onclick="resumeQuiz()">▶ 继续上次：${esc(pr.title)} 第 ${pr.idx+1}/${pr.ids.length} 题</button></div>`:'';})()}
   <div class="modes">
     <button class="mode primary" onclick="startQuiz('study')"><strong>学习模式</strong><span>按顺序学 · 随时看答案</span></button>
     <button class="mode primary" onclick="startQuiz('order')"><strong>顺序练习</strong><span>按试卷原顺序过一遍</span></button>
@@ -276,6 +283,8 @@ function jumpTo(id){
 /* ---------------- 开始练习 ---------------- */
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 function startQuiz(mode){
+  const pr=loadProgress();
+  if(pr && pr.mode===mode && mode!=='exam'){ quiz=pr; go({name:'quiz'}); toast('已恢复到第 '+(pr.idx+1)+' 题'); return; }
   let ids, title;
   if(mode==='study'){ ids=QS.map(q=>q.id); title='学习模式'; }
   else if(mode==='order'){ ids=QS.map(q=>q.id); title='顺序练习'; }
@@ -531,7 +540,7 @@ function clearWrong(){
   saveState(); toast('错题已清空'); render();
 }
 function clearAll(){
-  state.records={}; state.exam=null; saveState(); toast('记录已清空'); render();
+  state.records={}; state.exam=null; clearProgress(); saveState(); toast('记录已清空'); render();
 }
 
 /* ---------------- 键盘 ---------------- */
@@ -554,7 +563,9 @@ document.addEventListener('keydown', e=>{
 
 function bindCommon(){}
 
-go({name:'home'});
+const _pr=loadProgress();
+if(_pr){ quiz=_pr; view={name:'quiz'}; render(); setTimeout(()=>toast('已恢复到第 '+(_pr.idx+1)+' 题'),300); }
+else go({name:'home'});
 </script>
 </body>
 </html>
