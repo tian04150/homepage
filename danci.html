@@ -21,7 +21,7 @@ h1{font-size:19px;text-align:center;margin:6px 0 2px}.sub{text-align:center;colo
 #undo{border:1px solid #e3b7b7;background:#fdf1f1;color:#c0392b;border-radius:999px;padding:9px 20px;font-size:15px}
 #undo:disabled{border-color:#dde5ec;background:#f2f5f9;color:#9aa7b4}
 </style></head><body>
-<h1>大学英语期末单词卡</h1><div class="sub">新视野读写教程1 · Unit 1/2/3/6 · 点卡片翻面</div>
+<h1>大学英语期末单词卡</h1><div class="sub">新视野读写教程1 · Unit 1/2/3/6 · 点卡片翻面 · 进度自动存，关掉再开接着刷</div>
 <div class="tabs" id="tabs"></div><div id="prog"></div><div class="bar"><i id="fill"></i></div>
 <div class="card" id="card"></div>
 <div class="btns"><button id="no">不认识</button><button id="yes">认识</button></div>
@@ -41,6 +41,17 @@ if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
 const tabs=document.getElementById('tabs');
 ["Unit 1","Unit 2","Unit 3","Unit 6","全部"].forEach(u=>{let b=document.createElement('button');b.textContent=u;b.onclick=()=>start(u);tabs.appendChild(b)});
 function pool(u){if(u==="全部")return Object.entries(DATA).flatMap(([k,v])=>v.map(w=>({u:k,w})));return DATA[u].map(w=>({u,w}))}
+
+const SAVE_KEY='danci-progress-v1';
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({cur,queue:queue.map(x=>[x.u,x.w[0]]),wrong:wrong.map(x=>[x.u,x.w[0]]),done,total,round,autoRead}))}catch(e){}}
+function restore(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(!d||!Array.isArray(d.queue))return false;
+const find=([u,w])=>{const hit=(DATA[u]||[]).find(x=>x[0]===w);return hit?{u,w:hit}:null};
+const q=d.queue.map(find).filter(Boolean),wr=(d.wrong||[]).map(find).filter(Boolean);
+if(!q.length&&!wr.length)return false;
+cur=d.cur||"Unit 1";queue=q;wrong=wr;done=d.done||0;total=d.total||q.length+wr.length;round=d.round||1;autoRead=!!d.autoRead;flipped=false;lastAction=null;pendingAuto=true;
+[...tabs.children].forEach(b=>b.className=b.textContent===cur?'on':'');
+const ar=document.getElementById('autoRead');ar.textContent=autoRead?'🔊 自动朗读：开':'🔇 自动朗读：关';ar.className=autoRead?'on':'';
+show(true);return true}catch(e){return false}}
 function start(u){pendingAuto=true;lastAction=null;cur=u;queue=pool(u);wrong=[];done=0;total=queue.length;round=1;flipped=false;
 [...tabs.children].forEach(b=>b.className=b.textContent===u?'on':'');show(true)}
 function updateUndo(){const b=document.getElementById('undo');
@@ -48,7 +59,7 @@ if(!lastAction){b.disabled=true;b.textContent='↩ 上一个记错了'}
 else if(lastAction.rejudged){b.disabled=true;b.textContent='✓ 已加入错词：'+lastAction.item.w[0]}
 else if(lastAction.wasWrong){b.disabled=true;b.textContent='上一个已在错词堆'}
 else{b.disabled=false;b.textContent='↩ 上一个记错了（'+lastAction.item.w[0]+'）'}}
-function show(resetFlip){if(resetFlip)flipped=false;updateUndo();const c=document.getElementById('card');
+function show(resetFlip){if(resetFlip)flipped=false;updateUndo();save();const c=document.getElementById('card');
 document.getElementById('prog').textContent=queue.length?`第 ${round} 轮 · 已过 ${done} / ${total} · 错词堆 ${wrong.length} · 还剩 ${queue.length}`:`完成！共 ${total} 词`;
 document.getElementById('fill').style.width=(total?done/total*100:0)+'%';
 if(!queue.length){pendingAuto=false;c.innerHTML=wrong.length?`<div class="done">这一轮刷完了<br>错词 ${wrong.length} 个，点下面继续刷错词</div>`:`<div class="done">全部认识，太强了！<br>换个单元继续吧</div>`;
@@ -73,5 +84,5 @@ document.getElementById('reset').onclick=()=>start(cur);
 document.getElementById('autoRead').onclick=function(){unlocked=true;autoRead=!autoRead;
 this.textContent=autoRead?'🔊 自动朗读：开':'🔇 自动朗读：关';this.className=autoRead?'on':'';
 if(autoRead&&queue.length)speak(queue[0].w[0]);else if('speechSynthesis' in window)speechSynthesis.cancel()};
-start("Unit 1");
+if(!restore())start("Unit 1");
 </script></body></html>
