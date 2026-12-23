@@ -50,7 +50,15 @@ else doSpeak(text); // 没在播：同步 speak，保住点击手势的解锁资
 }catch(e){}}
 function unlockSpeech(){if(unlocked)return;unlocked=true;
 try{if('speechSynthesis' in window){speechSynthesis.resume();loadVoices()}}catch(e){}}
-function speakWord(e){if(e)e.stopPropagation();unlockSpeech();if(queue.length)speak(queue[0].w[0])}
+let wordAudio=null;
+function playWord(text){if(!text)return;
+try{const url='https://dict.youdao.com/dictvoice?audio='+encodeURIComponent(text)+'&type=2'; // type=2 美音
+if(!wordAudio)wordAudio=new Audio();
+wordAudio.pause();wordAudio.src=url;wordAudio.currentTime=0;
+const p=wordAudio.play();
+if(p&&p.catch)p.catch(()=>speak(text)); // 音频播不了（网络/接口问题）回退 speechSynthesis
+}catch(e){speak(text)}}
+function speakWord(e){if(e)e.stopPropagation();unlockSpeech();if(queue.length)playWord(queue[0].w[0])}
 if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 const tabs=document.getElementById('tabs');
 ["Unit 1","Unit 2","Unit 3","Unit 6","全部"].forEach(u=>{let b=document.createElement('button');b.textContent=u;b.onclick=()=>start(u);tabs.appendChild(b)});
@@ -90,7 +98,7 @@ const {u,w}=queue[0];
 const spk='<button class="spk" onclick="speakWord(event)">🔊 读音</button>';
 c.innerHTML=flipped?`<div class="unit">${u}</div><div class="word" style="font-size:30px">${w[0]}</div><div class="cn">${w[2]}</div><div class="en">${w[3]}</div>${spk}`
 :`<div class="unit">${u}</div><div class="word">${w[0]}</div><div class="ph">${w[1]}</div><div class="hint">先想意思，点认识/不认识翻面核对</div>${spk}`;
-if(pendingAuto&&autoRead&&unlocked&&queue.length&&!flipped&&phase==='think')speak(queue[0].w[0]);
+if(pendingAuto&&autoRead&&unlocked&&queue.length&&!flipped&&phase==='think')playWord(queue[0].w[0]);
 pendingAuto=false}
 document.getElementById('card').onclick=()=>{if(Date.now()-lastAdvance<400)return;if(queue.length&&phase==='think'){flipped=!flipped;show(false)}};
 function judge(known){if(!queue.length||phase==='check')return;if(Date.now()-lastAdvance<400)return;
@@ -110,6 +118,6 @@ queue.sort(()=>Math.random()-.5);pendingAuto=true;lastAdvance=Date.now();show(tr
 document.getElementById('reset').onclick=()=>start(cur);
 document.getElementById('autoRead').onclick=function(){unlockSpeech();autoRead=!autoRead;
 this.textContent=autoRead?'🔊 自动朗读：开':'🔇 自动朗读：关';this.className=autoRead?'on':'';
-if(autoRead&&queue.length)speak(queue[0].w[0]);else if('speechSynthesis' in window){clearTimeout(speakTimer);speechSynthesis.cancel()}};
+if(autoRead&&queue.length)playWord(queue[0].w[0]);else{if(wordAudio)wordAudio.pause();if('speechSynthesis' in window){clearTimeout(speakTimer);speechSynthesis.cancel()}}};
 if(!restore())start("Unit 1");
 </script></body></html>
