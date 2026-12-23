@@ -32,12 +32,26 @@ const DATA={"Unit 1": [["pledge", "/pledʒ/", "v. 承诺；保证", "to promise 
 let cur="全部",queue=[],wrong=[],done=0,total=0,flipped=false,round=1,lastAdvance=0,phase='think'; // think=想意思 check=已判定翻面核对
 let autoRead=false,unlocked=false,pendingAuto=false;
 let lastAction=null; // {item,wasWrong,rejudged} 上一张的判定，供改判
-function speak(text){try{if(!('speechSynthesis' in window))return;speechSynthesis.cancel();
-const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=0.9;
-const vs=speechSynthesis.getVoices();const v=vs.find(v=>v.lang==='en-US')||vs.find(v=>v.lang&&v.lang.startsWith('en'));
-if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
-function speakWord(e){if(e)e.stopPropagation();unlocked=true;if(queue.length)speak(queue[0].w[0])}
-if('speechSynthesis' in window)speechSynthesis.onvoiceschanged=()=>{};
+let cachedVoices=[],speakTimer=null;
+function loadVoices(){try{cachedVoices=speechSynthesis.getVoices()||[]}catch(e){cachedVoices=[]}}
+function doSpeak(text){const ss=window.speechSynthesis;
+const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=0.9;u.volume=1;u.pitch=1;
+if(!cachedVoices.length)loadVoices();
+const v=cachedVoices.find(v=>v.lang==='en-US')||cachedVoices.find(v=>v.lang&&v.lang.toLowerCase().startsWith('en'));
+if(v)u.voice=v; // getVoices 为空时不指定 voice，只靠 lang，iOS 会自己选
+window._danciUtt=u; // 保留引用，防 iOS/Chrome 把 utterance 回收掉导致没声音
+u.onend=u.onerror=()=>{if(window._danciUtt===u)window._danciUtt=null};
+ss.resume();ss.speak(u)}
+function speak(text){try{if(!('speechSynthesis' in window)||!text)return;const ss=window.speechSynthesis;
+ss.resume(); // iOS 上 synthesis 常处于 paused，先唤醒
+if(ss.speaking||ss.pending){ // 正在播：cancel 后立刻 speak 会被 iOS 吞掉，延迟一小下再播
+ss.cancel();clearTimeout(speakTimer);speakTimer=setTimeout(()=>{try{ss.resume();doSpeak(text)}catch(e){}},60)}
+else doSpeak(text); // 没在播：同步 speak，保住点击手势的解锁资格
+}catch(e){}}
+function unlockSpeech(){if(unlocked)return;unlocked=true;
+try{if('speechSynthesis' in window){speechSynthesis.resume();loadVoices()}}catch(e){}}
+function speakWord(e){if(e)e.stopPropagation();unlockSpeech();if(queue.length)speak(queue[0].w[0])}
+if('speechSynthesis' in window){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
 const tabs=document.getElementById('tabs');
 ["Unit 1","Unit 2","Unit 3","Unit 6","全部"].forEach(u=>{let b=document.createElement('button');b.textContent=u;b.onclick=()=>start(u);tabs.appendChild(b)});
 function pool(u){if(u==="全部")return Object.entries(DATA).flatMap(([k,v])=>v.map(w=>({u:k,w})));return DATA[u].map(w=>({u,w}))}
@@ -94,8 +108,8 @@ lastAction.rejudged=true;show(false)};
 document.getElementById('shuffle').onclick=()=>{if(phase==='check'){const head=queue[0],rest=queue.slice(1).sort(()=>Math.random()-.5);queue=[head,...rest];lastAdvance=Date.now();show(false);return}
 queue.sort(()=>Math.random()-.5);pendingAuto=true;lastAdvance=Date.now();show(true)};
 document.getElementById('reset').onclick=()=>start(cur);
-document.getElementById('autoRead').onclick=function(){unlocked=true;autoRead=!autoRead;
+document.getElementById('autoRead').onclick=function(){unlockSpeech();autoRead=!autoRead;
 this.textContent=autoRead?'🔊 自动朗读：开':'🔇 自动朗读：关';this.className=autoRead?'on':'';
-if(autoRead&&queue.length)speak(queue[0].w[0]);else if('speechSynthesis' in window)speechSynthesis.cancel()};
+if(autoRead&&queue.length)speak(queue[0].w[0]);else if('speechSynthesis' in window){clearTimeout(speakTimer);speechSynthesis.cancel()}};
 if(!restore())start("Unit 1");
 </script></body></html>
